@@ -213,7 +213,7 @@ class CheckInController extends ContentController implements PermissionProvider
         }
         
         // tmp test lib
-        // $script = Director::baseFolder() . '/vendor/bramdeleeuw/silverstripe-event-tickets/client/dist/js/checkin.js';
+        // $script = Director::baseFolder() . '/vendor/xddesigners/silverstripe-event-tickets/client/dist/js/checkin.js';
         // Requirements::customScript(file_get_contents($script));
 
         parent::init();
