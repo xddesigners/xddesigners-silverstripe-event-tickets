@@ -120,7 +120,9 @@ class Buyable extends DataObject
 
         $availableFrom = $this->getAvailableFrom();
         $eventStart = $this->getEventStartDate();
-        if ($availableFrom || $eventStart) {
+        // Both are needed for the description: an event without dates gives no start date,
+        // while a ticket with its own "available from" date still has $availableFrom.
+        if ($availableFrom && $eventStart) {
             $saleStartGroup->setDescription(_t(
                 __CLASS__ . '.SaleStartDescription', 
                 'If no dates are given the ticket will be made avalable from {from} until {till}', 
