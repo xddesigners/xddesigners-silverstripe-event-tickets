@@ -37,6 +37,7 @@ use SilverStripe\ORM\FieldType\DBField;
 use SilverStripe\ORM\HasManyList;
 use SilverStripe\ORM\ManyManyList;
 use SilverStripe\SiteConfig\SiteConfig;
+use Symbiote\GridFieldExtensions\GridFieldOrderableRows;
 
 /**
  * Class TicketExtension
@@ -165,17 +166,23 @@ class TicketExtension extends DataExtension
 
         // Create Fields tab
         $extraFieldsLabel = _t(__CLASS__ . '.ExtraFields', 'Attendee fields');
+        $extraFieldsConfig = UserFieldsGridFieldConfig::create([
+            'ClassName' => function($record, $column, $grid) {
+                return new DropdownField($column, $column, UserField::availableFields());
+            },
+            'Title' => function($record, $column, $grid) {
+                return new TextField($column);
+            },
+            'RequiredNice' => 'Required field'
+        ]);
+        // An unsaved page gives an UnsavedRelationList: GridFieldOrderableRows can't see the
+        // many_many_extraFields "Sort" column on it and throws. Sorting works after the first save.
+        if (!$this->owner->isInDB()) {
+            $extraFieldsConfig->removeComponentsByType(GridFieldOrderableRows::class);
+        }
         $fields->addFieldToTab(
             "Root.$extraFieldsLabel",
-            GridField::create('ExtraFields', $extraFieldsLabel, $this->owner->Fields(), UserFieldsGridFieldConfig::create([
-                'ClassName' => function($record, $column, $grid) {
-                    return new DropdownField($column, $column, UserField::availableFields());
-                },
-                'Title' => function($record, $column, $grid) {
-                    return new TextField($column);
-                },
-                'RequiredNice' => 'Required field'
-            ]))
+            GridField::create('ExtraFields', $extraFieldsLabel, $this->owner->Fields(), $extraFieldsConfig)
         );
 
         $this->owner->extend('updateTicketExtensionFields', $fields);
